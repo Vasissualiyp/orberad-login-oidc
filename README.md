@@ -1,5 +1,7 @@
 # orberad-login-oidc
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 Sign in to the web page of [Orberad](https://github.com/Vasissualiyp/orberad) with your own OpenID Connect provider, such as
 Authelia, Authentik or Keycloak. Only the identities you list on the host get in.
 
