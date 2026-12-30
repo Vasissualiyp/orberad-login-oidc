@@ -1,0 +1,26 @@
+manifest = 1
+id = "login-oidc"
+name = "OpenID Connect sign-in"
+version = "0.1.0"
+description = "Sign in with your own OpenID Connect provider."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+
+[optional]
+
+[python]
+dependencies = []  # cryptography comes with core; nothing of our own
+
+[system]
+commands = []
+services = [{ name = "an OpenID Connect provider", reason = "it signs you in; this server checks its answer", optional = false, setting = "issuer" }]
+
+[uses]
+network = ["the issuer's discovery document, key set and token endpoint (https, the issuer you configure)"]
+files = ["client_secret_file and ca_file when you set them (read only)"]
+programs = []
+
+[entry]
+python = "actl_login_oidc:contributor"
