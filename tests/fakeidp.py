@@ -58,7 +58,7 @@ class Lies:
 
 
 class FakeIdp:
-    client_id = "agentctl-test"
+    client_id = "orberad-test"
     client_secret = "fake-secret-for-tests-0123456789abcdef"
 
     def __init__(

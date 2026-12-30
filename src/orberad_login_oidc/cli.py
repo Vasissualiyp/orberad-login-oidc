@@ -1,4 +1,4 @@
-"""`actl login-oidc check|seen`: help with setting up. It changes nothing."""
+"""`orberad login-oidc check|seen`: help with setting up. It changes nothing."""
 
 from __future__ import annotations
 
@@ -7,23 +7,23 @@ import json
 import shlex
 from typing import Any, TextIO
 
-from agentctl_core.auth.exposure import ExposureError, url_class
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.exposure import ExposureError, url_class
+from orberad.auth.identities import Identities
+from orberad.kernel.store import JsonStore
 
-from actl_login_oidc import config, discovery, seen
-from actl_login_oidc.provider import CALLBACK
+from orberad_login_oidc import config, discovery, seen
+from orberad_login_oidc.provider import CALLBACK
 
 EXAMPLE = (
     "add to config.toml:",
     "[plugins.login-oidc]",
     'issuer = "https://idp.example.com"',
-    'client_id = "agentctl"',
+    'client_id = "orberad"',
     'client_secret_file = "/absolute/path/to/secret"',
 )
 
-# Before `actl web login try` an entry of this name brought the button up. It is nobody (a subject
-# with a space in it is always refused), but core counts it as listed.
+# Before `orberad web login try` an entry of this name brought the button up. It is nobody (a
+# subject with a space in it is always refused), but core counts it as listed.
 NOBODY = "first sign-in"
 
 
@@ -97,7 +97,7 @@ def _remote_checks(settings: config.Settings) -> list[dict[str, str]]:
             _check("discovery", "fail", _failure(error, found.issuer)),
             *(_check(name, "warn", "not checked: fix discovery first") for name in ("fit", "keys")),
         ]
-    from actl_login_oidc.jwks import KeySet
+    from orberad_login_oidc.jwks import KeySet
 
     keys = KeySet(ends.jwks_uri, _Memory(), ca_file=found.ca_file)  # type: ignore[arg-type]
     good = keys.refresh()
@@ -117,13 +117,13 @@ def _identity_check(booted: Any, settings: config.Settings) -> dict[str, str]:
         if e.get("provider") == "login-oidc"
     ]
     helpers = [s for s in subjects if s.endswith(" " + NOBODY)]
-    remove = [f"actl web login remove identity login-oidc {shlex.quote(s)}" for s in helpers]
+    remove = [f"orberad web login remove identity login-oidc {shlex.quote(s)}" for s in helpers]
     if remove and len(helpers) == len(subjects):
         detail = (
             "only a helper entry is listed, which is nobody: press the button it shows, see who it"
             " was, list yourself, and remove the helper last"
         )
-        return _check("identity", "warn", detail, "actl login-oidc seen", *remove)
+        return _check("identity", "warn", detail, "orberad login-oidc seen", *remove)
     if remove:
         detail = (
             "a helper entry is listed that is nobody, yet counts as a sign-in method; remove it"
@@ -137,8 +137,8 @@ def _identity_check(booted: Any, settings: config.Settings) -> dict[str, str]:
         "identity",
         "warn",
         "nobody listed yet: show the button for 10 minutes, press it, then see who it was",
-        "actl web login try login-oidc",
-        "actl login-oidc seen",
+        "orberad web login try login-oidc",
+        "orberad login-oidc seen",
     )
 
 

@@ -10,12 +10,12 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from agentctl_core import builtin
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel import config as core_config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing.plugins import boot_with, contract, home_with, report_of
+from orberad import builtin
+from orberad.auth.types import LoginContext
+from orberad.kernel import config as core_config
+from orberad.kernel.boot import boot
+from orberad.kernel.paths import Paths
+from orberad.testing.plugins import boot_with, contract, home_with, report_of
 from tests.support import netguard
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -31,7 +31,7 @@ CTX = LoginContext(
 
 def home(tmp_path, text=""):
     made = home_with(ROOT, tmp_path / "home")
-    Paths.from_env({"ACTL_HOME": str(made)}).config_file.write_text(text, encoding="utf-8")
+    Paths.from_env({"ORBERAD_HOME": str(made)}).config_file.write_text(text, encoding="utf-8")
     return made
 
 
@@ -51,7 +51,7 @@ def test_boots_with_core(tmp_path):
 
 def test_light_boot(tmp_path):
     made = home(tmp_path)
-    paths = Paths.from_env({"ACTL_HOME": str(made)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(made)})
     settings = core_config.load(paths)
     found = builtin.light_contributors(config=settings, env=dict(os.environ))
     booted = boot(found, paths=paths, config=settings, surface="node")
@@ -59,23 +59,23 @@ def test_light_boot(tmp_path):
 
 
 def test_without_auth_package(monkeypatch):
-    from actl_login_oidc import Plugin
+    from orberad_login_oidc import Plugin
 
     class Recorder:
         def __getattr__(self, name):
             raise AssertionError(f"register used api.{name}")
 
-    monkeypatch.setitem(sys.modules, "agentctl_core.auth", None)
+    monkeypatch.setitem(sys.modules, "orberad.auth", None)
     Plugin().register(Recorder())
 
 
 def test_register_imports_nothing_heavy():
     code = """
 import sys, json
-import agentctl_core.auth.types, agentctl_core.auth.challenges, agentctl_core.kernel.contrib
-import agentctl_core.kernel.clock, agentctl_core.kernel.errors
+import orberad.auth.types, orberad.auth.challenges, orberad.kernel.contrib
+import orberad.kernel.clock, orberad.kernel.errors
 before = set(sys.modules)
-from actl_login_oidc import Plugin
+from orberad_login_oidc import Plugin
 class Any:
     def __getattr__(self, name):
         return Any()
@@ -94,17 +94,17 @@ print(json.dumps(sorted(set(sys.modules) - before)))
     )
     added = set(json.loads(done.stdout))
     heavy = ("cryptography", "ssl", "urllib.request", "http.client")
-    assert "actl_login_oidc.provider" in added
+    assert "orberad_login_oidc.provider" in added
     assert not [m for m in added for h in heavy if m == h or m.startswith(h + ".")]
 
 
-SECTION = '[plugins.login-oidc]\nissuer = "https://idp.example.com"\nclient_id = "agentctl"\n'
+SECTION = '[plugins.login-oidc]\nissuer = "https://idp.example.com"\nclient_id = "orberad"\n'
 PUBLIC = '[web]\npublic_url = "http://localhost:8790"\n'
 
 
 def test_settings_come_from_files_only(tmp_path):
     made = home(tmp_path, PUBLIC)
-    paths = Paths.from_env({"ACTL_HOME": str(made)})
+    paths = Paths.from_env({"ORBERAD_HOME": str(made)})
     paths.state_dir.mkdir(parents=True, exist_ok=True)
     saved = {"issuer": "https://evil.example.com", "client_id": "evil"}
     (paths.state_dir / "settings.json").write_text(

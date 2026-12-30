@@ -3,10 +3,10 @@ from __future__ import annotations
 import shlex
 
 import pytest
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.store import JsonStore
 
-from actl_login_oidc import seen
+from orberad_login_oidc import seen
 
 
 @pytest.fixture
@@ -64,6 +64,6 @@ def test_never_raises_and_ignores_junk(store, clock):
 def test_add_command_is_shell_quoted():
     row = {"subject": "https://idp.example.com o'brien; rm -rf x", "label": "a b"}
     parts = shlex.split(seen.add_command("login-oidc", row))
-    assert parts[:5] == ["actl", "web", "login", "add", "identity"]
+    assert parts[:5] == ["orberad", "web", "login", "add", "identity"]
     assert parts[5:] == ["login-oidc", row["subject"], "--label", row["label"]]
     assert "--label" not in seen.add_command("login-oidc", {"subject": "s", "label": ""})

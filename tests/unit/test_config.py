@@ -4,10 +4,10 @@ import os
 
 import pytest
 
-from actl_login_oidc import config
+from orberad_login_oidc import config
 
 SECRET = "s3cret-value-0123456789"
-MINIMAL = {"issuer": "https://idp.example.com", "client_id": "agentctl"}
+MINIMAL = {"issuer": "https://idp.example.com", "client_id": "orberad"}
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def test_minimal_valid_section():
     found = config.parse(MINIMAL, "https://a.example.com")
     assert (found.state, found.public_url, found.problems) == ("ok", "https://a.example.com", ())
     assert found.config == config.OidcConfig(
-        "https://idp.example.com", "agentctl", token_auth="none"
+        "https://idp.example.com", "orberad", token_auth="none"
     )
 
 

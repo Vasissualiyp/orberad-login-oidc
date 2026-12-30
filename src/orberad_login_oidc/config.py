@@ -13,9 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
-from agentctl_core.auth import clean_name
+from orberad.auth import clean_name
 
-from actl_login_oidc.service import ALGORITHMS as ALGORITHM_NAMES
+from orberad_login_oidc.service import ALGORITHMS as ALGORITHM_NAMES
 
 DEFAULT_LABEL = "Single sign-on"
 BASIC, POST, NONE = "client_secret_basic", "client_secret_post", "none"
@@ -186,7 +186,7 @@ def _ca_loads(path: str) -> bool:
         found = os.stat(path)
         if not (os.path.isabs(path) and stat.S_ISREG(found.st_mode) and found.st_size <= _CA_MAX):
             return False
-        from actl_login_oidc import fetch
+        from orberad_login_oidc import fetch
 
         fetch.tls_context(path)  # loads ssl, so only when a file is named
     except (OSError, ValueError):

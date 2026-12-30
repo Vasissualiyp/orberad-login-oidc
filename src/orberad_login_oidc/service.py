@@ -7,10 +7,10 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from agentctl_core.kernel.store import JsonStore
+    from orberad.kernel.store import JsonStore
 
-    from actl_login_oidc.jwks import KeySet
-    from actl_login_oidc.jwt import Key, Rules
+    from orberad_login_oidc.jwks import KeySet
+    from orberad_login_oidc.jwt import Key, Rules
 
 # jwt and jwks load cryptography, so they are imported on first use.
 
@@ -42,13 +42,13 @@ class JwtService:
 
     @property
     def Rules(self) -> type:
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         return jwt.Rules
 
     @property
     def JwtError(self) -> type:
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         return jwt.JwtError
 
@@ -62,20 +62,20 @@ class JwtService:
     ) -> KeySet:
         """The key set at ``url`` (https), kept in ``store``, a store of its own: the key set
         writes the whole document. Strangers can make it fetch at most twice a minute."""
-        from actl_login_oidc.jwks import KeySet
+        from orberad_login_oidc.jwks import KeySet
 
         return KeySet(url, store, ca_file=ca_file, clock=clock or time.time)
 
     def verify(
         self, token: object, key_set: KeySet, rules: Rules, *, now: float | None = None
     ) -> dict[str, Any]:
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         kid = jwt.header(token, rules.max_size).get("kid")
         keys = key_set.keys(kid if isinstance(kid, str) else None)
         return jwt.verify(token, keys, rules, now=time.time() if now is None else now)
 
     def parse_jwks(self, doc: object) -> tuple[Key, ...]:
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         return jwt.parse_jwks(doc)

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
-from actl_login_oidc import fetch as http
+from orberad_login_oidc import fetch as http
 
 CACHE_S = 3600.0
 RETRY_S = 30.0
@@ -19,7 +19,7 @@ MAX_BYTES = 65536
 TIMEOUT_S = 5.0
 
 _URL = re.compile(r"[\x21-\x7e]{1,2048}")
-_log = logging.getLogger("actl.login-oidc")
+_log = logging.getLogger("orberad.login-oidc")
 
 
 class DiscoveryError(Exception):

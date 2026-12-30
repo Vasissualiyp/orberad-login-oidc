@@ -12,7 +12,7 @@ import pytest
 from tests.support.keys import Ca
 from tests.support.tlsserver import TlsServer
 
-from actl_login_oidc import fetch
+from orberad_login_oidc import fetch
 
 
 @pytest.fixture(scope="module")
@@ -234,7 +234,7 @@ def test_a_hanging_request_holds_up_no_exit(ca, plugin_env):
     code = (
         "import socket, time\n"
         "from concurrent.futures import ThreadPoolExecutor\n"
-        "from actl_login_oidc import fetch\n"
+        "from orberad_login_oidc import fetch\n"
         "socket.create_connection = lambda *a, **k: time.sleep(60)\n"
         "with ThreadPoolExecutor(1) as pool:  # like the server's handler threads\n"
         "    asked = pool.submit(fetch.get, 'https://idp.example.com/', limit=9, timeout=0.5)\n"
@@ -292,7 +292,7 @@ def test_post_sends_form_and_headers(ca):
     assert seen["body"] == b"a=b+c"
     assert seen["headers"]["Authorization"] == "Basic abc"
     assert seen["headers"]["Content-Type"] == "application/x-www-form-urlencoded"
-    assert seen["headers"]["User-Agent"] == "agentctl-core"
+    assert seen["headers"]["User-Agent"] == "orberad"
 
 
 def test_environment_proxy_is_ignored(ca, monkeypatch):
@@ -316,7 +316,7 @@ def test_user_agent(ca):
 
     with TlsServer(handler, ca) as server:
         get(server.url, ca)
-    assert seen == [("agentctl-core", "application/json")]
+    assert seen == [("orberad", "application/json")]
 
 
 def test_json_object_strict():

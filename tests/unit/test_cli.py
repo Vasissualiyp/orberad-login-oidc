@@ -6,13 +6,13 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.identities import Identities
+from orberad.kernel.config import Config
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
 from tests.fakeidp import FakeIdp
 
-from actl_login_oidc import cli, seen
+from orberad_login_oidc import cli, seen
 
 PUBLIC = "http://localhost:8790"
 
@@ -110,7 +110,7 @@ def test_check_leads_through_the_first_sign_in(idp):
 
     listed = Identities(Paths.from_env())
     assert identity()["status"] == "warn"
-    assert identity()["fix"] == "actl web login try login-oidc\nactl login-oidc seen"
+    assert identity()["fix"] == "orberad web login try login-oidc\norberad login-oidc seen"
     listed.add("login-oidc", f"{idp.issuer} alice")
     assert identity()["status"] == "ok"
 
@@ -121,9 +121,9 @@ def test_check_wants_an_old_helper_entry_gone(idp, others):
     for subject in (helper, *(f"{idp.issuer} {name}" for name in others)):
         Identities(Paths.from_env()).add("login-oidc", subject)
     found = by_id(run("check", "--json", plugin=section(idp))[1])["identity"]
-    remove = f"actl web login remove identity login-oidc '{helper}'"
+    remove = f"orberad web login remove identity login-oidc '{helper}'"
     # the helper alone may be all that lets the server start, so it goes last
-    fix = remove if others else f"actl login-oidc seen\n{remove}"
+    fix = remove if others else f"orberad login-oidc seen\n{remove}"
     assert (found["status"], found["fix"]) == ("warn", fix)
 
 
@@ -165,7 +165,7 @@ def test_seen_text_and_json():
     seen.Seen(store).note("https://idp.example.com alice", "alice@example.com", "192.0.2.7")
     code, text = run("seen")
     command = (
-        "actl web login add identity login-oidc 'https://idp.example.com alice'"
+        "orberad web login add identity login-oidc 'https://idp.example.com alice'"
         " --label alice@example.com"
     )
     assert code == 0 and "add only your own identity" in text

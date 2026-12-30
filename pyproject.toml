@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "actl-login-oidc"
+name = "orberad-login-oidc"
 version = "0.1.0"
 description = "Sign in with your own OpenID Connect provider."
 readme = "README.md"
@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/actl_login_oidc"]
+packages = ["src/orberad_login_oidc"]
 
 [tool.ruff]
 line-length = 100

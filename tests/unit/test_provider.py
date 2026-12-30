@@ -7,14 +7,14 @@ import time
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
-from agentctl_core.auth.challenges import PER_CLIENT
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.challenges import PER_CLIENT
+from orberad.auth.types import LoginContext
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
 from tests.fakeidp import FakeIdp, browse
 
-from actl_login_oidc import config, fetch, jwt, provider, seen
+from orberad_login_oidc import config, fetch, jwt, provider, seen
 
 PUBLIC = "http://localhost:8790"
 
@@ -260,7 +260,7 @@ def later(seconds):
 BAD_TOKENS = {
     "iss": ({"claims": {"iss": "https://evil.example.com"}}, "jwt_iss"),
     "other-client": ({"claims": {"aud": "someone-else"}}, "jwt_aud"),
-    "extra-aud-no-azp": ({"claims": {"aud": ["agentctl-test", "x"]}}, "azp"),
+    "extra-aud-no-azp": ({"claims": {"aud": ["orberad-test", "x"]}}, "azp"),
     "azp-other": ({"claims": {"azp": "someone-else"}}, "azp"),
     "azp-null": ({"claims": {"azp": None}}, "azp"),
     "other-key": ({"other_key": True}, "jwt_sig"),
@@ -292,7 +292,7 @@ def test_bad_id_tokens(make, idp, tmp_path, lies, code):
 
 
 def test_azp_equal_to_the_client_is_fine(make, idp):
-    idp.lies.claims = {"aud": ["agentctl-test", "x"], "azp": "agentctl-test"}
+    idp.lies.claims = {"aud": ["orberad-test", "x"], "azp": "orberad-test"}
     assert login(make(), idp)
 
 
@@ -414,7 +414,7 @@ def test_available_reasons(make, idp):
     assert off.available(context()).reason == "Not set up on this server."
     assert off.label == "Single sign-on"
     broken = provider.OidcProvider(lambda: config.parse({"issuer": 5}), None, None)
-    expected = "The settings are not valid; run actl login-oidc check on the host."
+    expected = "The settings are not valid; run orberad login-oidc check on the host."
     assert broken.available(context()).reason == expected
     for unusable in (off, broken):
         refused("unavailable", lambda u=unusable: u.begin(context(), {}))
@@ -471,7 +471,7 @@ def test_no_secret_or_token_in_logs(make, idp, caplog):
     secrets_seen += [good["code"], idp.token_requests[0]["code_verifier"]]
     for record in caplog.records:
         line = record.getMessage() + str(record.exc_info or "")
-        if record.name.startswith("actl"):
+        if record.name.startswith("orberad"):
             assert not any(value in line for value in secrets_seen), line
 
 

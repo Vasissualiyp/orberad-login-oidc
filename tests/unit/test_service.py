@@ -6,10 +6,10 @@ import sys
 import time
 
 import pytest
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.store import JsonStore
 from tests.support.keys import claims, jwk, mint, rsa_key
 
-from actl_login_oidc import fetch, jwt, service
+from orberad_login_oidc import fetch, jwt, service
 
 URL = "https://idp.example.com/jwks"
 
@@ -31,7 +31,7 @@ def test_service_api(tmp_path, monkeypatch):
     keys = offered.key_set(URL, store)
     with pytest.raises(TypeError):
         offered.key_set(URL, store, fetch=never)  # no way around the checked https
-    rules = offered.Rules("https://idp.example.com", ("agentctl-test",), ("RS256",))
+    rules = offered.Rules("https://idp.example.com", ("orberad-test",), ("RS256",))
     wanted = claims()
     token = mint(wanted, rsa_key())
     assert offered.verify(token, keys, rules) == wanted
@@ -45,7 +45,7 @@ def test_service_api(tmp_path, monkeypatch):
 
 def test_service_module_imports_no_crypto(plugin_env):
     code = (
-        "import sys; import actl_login_oidc.service as s; s.JwtService().CODES; "
+        "import sys; import orberad_login_oidc.service as s; s.JwtService().CODES; "
         "print([m for m in ('cryptography', 'ssl', 'urllib.request', 'http.client') "
         "if m in sys.modules])"
     )
@@ -61,7 +61,7 @@ def test_service_module_imports_no_crypto(plugin_env):
 
 
 def test_child_processes_are_guarded(plugin_env):
-    """The entry of ACTL_CONTRIB brings the network guard into a child."""
+    """The entry of ORBERAD_CONTRIB brings the network guard into a child."""
     code = (
         "import socket; from tests.support import netguard\n"
         "for _ in (netguard.CONTRIBUTOR,):\n"

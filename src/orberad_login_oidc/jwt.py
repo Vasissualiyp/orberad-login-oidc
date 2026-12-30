@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-from actl_login_oidc.service import ALGORITHMS, CODES
+from orberad_login_oidc.service import ALGORITHMS, CODES
 
 MAX_SIZE_DEFAULT = 8192
 MAX_SIZE_LIMIT = 16384

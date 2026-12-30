@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 # ssl, urllib.request and http.client are imported inside the functions: loading the plugin
 # must not load them.
 
-USER_AGENT = "agentctl-core"
+USER_AGENT = "orberad"
 READ_CHUNK = 16384
 # Requests under way at once in this process, a request that was given up on included: the
 # bound on the server's threads that a provider which never answers can hold.
@@ -223,7 +223,7 @@ def post_form(
 
 
 def json_object(raw: bytes) -> dict[str, Any]:
-    from actl_login_oidc import jwt  # it loads cryptography
+    from orberad_login_oidc import jwt  # it loads cryptography
 
     try:
         return jwt.strict_object(raw)

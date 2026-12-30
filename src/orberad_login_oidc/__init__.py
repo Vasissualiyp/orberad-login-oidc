@@ -14,15 +14,15 @@ class Plugin:
     def register(self, api: Any) -> None:
         # A machine that runs only the node has no login package: add nothing there.
         try:
-            from agentctl_core.auth import types  # noqa: F401
+            from orberad.auth import types  # noqa: F401
         except ImportError:
             return
-        from agentctl_core.kernel.contrib import CliCommand
+        from orberad.kernel.contrib import CliCommand
 
-        from actl_login_oidc import config
-        from actl_login_oidc.provider import OidcProvider
-        from actl_login_oidc.seen import Seen
-        from actl_login_oidc.service import VERSION, JwtService
+        from orberad_login_oidc import config
+        from orberad_login_oidc.provider import OidcProvider
+        from orberad_login_oidc.seen import Seen
+        from orberad_login_oidc.service import VERSION, JwtService
 
         api.services.provide("login-oidc.jwt", JwtService(), version=VERSION)
         holder: list[config.Settings] = []
@@ -39,7 +39,7 @@ class Plugin:
             CliCommand(
                 "login-oidc",
                 "check and help OpenID Connect sign-in",
-                "actl_login_oidc.cli:COMMAND",
+                "orberad_login_oidc.cli:COMMAND",
             ),
         )
 

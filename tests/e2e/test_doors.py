@@ -14,9 +14,9 @@ import threading
 import time
 
 import pytest
-from agentctl_core.auth import totp
-from agentctl_core.auth.identities import Identities
-from agentctl_core.testing.web import PERSON, ServerProcess
+from orberad.auth import totp
+from orberad.auth.identities import Identities
+from orberad.testing.web import PERSON, ServerProcess
 from tests.fakeidp import FakeIdp
 from tests.support import keys
 from tests.support.real import ROOT, Site, keep_cookie, pair_in, sign_in, start_sign_in
@@ -44,7 +44,7 @@ def subject(site):
 
 
 def list_alice(site):
-    site.actl("web", "login", "add", "identity", "login-oidc", subject(site))
+    site.orberad("web", "login", "add", "identity", "login-oidc", subject(site))
 
 
 # -- the broken states
@@ -60,7 +60,7 @@ def raising_tree(base):
     shutil.copytree(ROOT / "src", tree / "src", ignore=shutil.ignore_patterns("__pycache__"))
     for name in ("plugin.toml", "LICENSE"):
         shutil.copy(ROOT / name, tree / name)
-    init = tree / "src" / "actl_login_oidc" / "__init__.py"
+    init = tree / "src" / "orberad_login_oidc" / "__init__.py"
     text = init.read_text().replace("contributor = Plugin()", "")
     init.write_text(
         text + "class Raising(Plugin):\n"
@@ -138,10 +138,10 @@ def test_fail_closed_and_the_local_way_stays(site, tmp_path, state):
     assert site.browser().get("/login").status == 200
     assert site.browser().get("/login/state").status == 200
     assert pair_in(site).get("/api/session").status == 200
-    listed = json.loads(site.actl("web", "login", "list", "--json").stdout)
+    listed = json.loads(site.orberad("web", "login", "list", "--json").stdout)
     assert subject(site) in json.dumps(listed)
-    site.actl("web", "login", "remove", "identity", "login-oidc", subject(site))
-    assert subject(site) not in site.actl("web", "login", "list", "--json").stdout
+    site.orberad("web", "login", "remove", "identity", "login-oidc", subject(site))
+    assert subject(site) not in site.orberad("web", "login", "list", "--json").stdout
 
 
 @pytest.mark.parametrize("endpoint", ["discovery", "token"])
@@ -260,7 +260,7 @@ def test_a_public_server_starts_while_the_provider_does_not_answer(site):
 
 
 def set_password(site):
-    """`actl web login add password --totp`, answering as a person would."""
+    """`orberad web login add password --totp`, answering as a person would."""
     command = ["web", "login", "add", "password", "--totp", "--password-stdin"]
     with subprocess.Popen(
         [sys.executable, "-P", "-u", "-c", PERSON, *command],
@@ -338,10 +338,10 @@ def test_removing_one_method_leaves_the_other_signed_in(site, gone):
     reply, by_password = password_in(site, secret, step)
     assert reply.status == 200
     if gone == "login-oidc":
-        site.actl("web", "login", "remove", "identity", "login-oidc", subject(site))
+        site.orberad("web", "login", "remove", "identity", "login-oidc", subject(site))
         out, kept = by_oidc, by_password
     else:
-        site.actl("web", "login", "remove", "password")
+        site.orberad("web", "login", "remove", "password")
         out, kept = by_password, by_oidc
     assert out.get("/api/session").status == 401
     assert kept.get("/api/session").status == 200
@@ -353,7 +353,7 @@ def test_revoking_one_device_leaves_the_other(site):
     reply, by_oidc = sign_in(site)
     assert reply.status == 200
     paired = pair_in(site)
-    site.actl("web", "revoke", by_oidc.get("/api/session").json()["device"]["id"])
+    site.orberad("web", "revoke", by_oidc.get("/api/session").json()["device"]["id"])
     assert by_oidc.get("/api/session").status == 401
     assert paired.get("/api/session").status == 200
 

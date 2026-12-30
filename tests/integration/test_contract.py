@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.testing.login_contract import LoginProviderContract
+from orberad.auth.types import LoginContext
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
+from orberad.testing.login_contract import LoginProviderContract
 from tests.fakeidp import FakeIdp, browse
 
-from actl_login_oidc import config, provider, seen
+from orberad_login_oidc import config, provider, seen
 
 PUBLIC = "http://localhost:8790"
 

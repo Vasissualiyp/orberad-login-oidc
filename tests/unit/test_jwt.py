@@ -9,14 +9,14 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from tests.support.keys import b64url, claims, ec_key, ed_key, jwk, jwks, mint, rsa_key
 
-from actl_login_oidc import jwt
+from orberad_login_oidc import jwt
 
 ISSUER = "https://idp.example.com"
 NOW = time.time()
 
 
 def rules(**over):
-    base = {"issuer": ISSUER, "audiences": ("agentctl-test",), "algorithms": ("RS256",)}
+    base = {"issuer": ISSUER, "audiences": ("orberad-test",), "algorithms": ("RS256",)}
     return jwt.Rules(**{**base, **over})
 
 
@@ -149,14 +149,14 @@ CLAIM_CASES = {
     "iss-missing": ({"iss": None}, "iss"),
     "aud-absent": ({"aud": None}, "aud"),
     "aud-other": ({"aud": "other"}, "aud"),
-    "aud-superstring": ({"aud": "agentctl-test-2"}, "aud"),
-    "aud-substring": ({"aud": "agentctl"}, "aud"),
+    "aud-superstring": ({"aud": "orberad-test-2"}, "aud"),
+    "aud-substring": ({"aud": "orberad"}, "aud"),
     "aud-list-without": ({"aud": ["a", "b"]}, "aud"),
-    "aud-list-17": ({"aud": ["agentctl-test"] * 17}, "aud"),
-    "aud-non-str": ({"aud": ["agentctl-test", 1]}, "aud"),
+    "aud-list-17": ({"aud": ["orberad-test"] * 17}, "aud"),
+    "aud-non-str": ({"aud": ["orberad-test", 1]}, "aud"),
     "aud-empty": ({"aud": []}, "aud"),
-    "aud-object": ({"aud": {"agentctl-test": 1}}, "aud"),
-    "aud-list-with": ({"aud": ["other", "agentctl-test"]}, None),
+    "aud-object": ({"aud": {"orberad-test": 1}}, "aud"),
+    "aud-list-with": ({"aud": ["other", "orberad-test"]}, None),
     "exp-past": ({"exp": AT - 61}, "exp"),
     "exp-at-leeway": ({"exp": AT - 60}, "exp"),
     "exp-within-leeway": ({"exp": AT - 59}, None),
@@ -187,7 +187,7 @@ def test_claim_rules(over, code):
 
 
 def test_infinite_time_is_refused():
-    body = b'{"iss":"https://idp.example.com","aud":"agentctl-test","iat":0,"exp":1e999}'
+    body = b'{"iss":"https://idp.example.com","aud":"orberad-test","iat":0,"exp":1e999}'
     refused("exp", mint({}, rsa_key(), raw_payload=body))
     refused("exp", token(), now=float("nan"))
 
@@ -269,7 +269,7 @@ def test_segments_and_base64(name):
 
 
 BAD_JSON = {
-    "duplicate": '{{"aud":"agentctl-test",{0},"aud":"agentctl-test"}}',
+    "duplicate": '{{"aud":"orberad-test",{0},"aud":"orberad-test"}}',
     "nan": '{{{0},"x":NaN}}',
     "infinity": '{{{0},"x":-Infinity}}',
     "array": "[{{{0}}}]",
@@ -283,7 +283,7 @@ BAD_JSON = {
 @pytest.mark.parametrize("name", list(BAD_JSON))
 def test_strict_json(name):
     inside_head = '"alg":"RS256","kid":"k1"'
-    inside_body = json.dumps(claims())[1:-1].replace('"aud": "agentctl-test", ', "")
+    inside_body = json.dumps(claims())[1:-1].replace('"aud": "orberad-test", ', "")
     head = BAD_JSON[name].format(inside_head).encode("latin-1")
     body = BAD_JSON[name].format(inside_body).encode("latin-1")
     large = {"max_size": 16384} if name != "deep" else {}
@@ -357,7 +357,7 @@ def test_codes_are_fixed_and_carry_no_token_data():
     [
         {"issuer": ""},
         {"audiences": ()},
-        {"audiences": "agentctl-test"},
+        {"audiences": "orberad-test"},
         {"audiences": ("",)},
         {"audiences": ("a",) * 9},
         {"algorithms": ()},

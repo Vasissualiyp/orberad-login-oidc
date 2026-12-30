@@ -27,7 +27,7 @@ def site(idp, tmp_path):
 
 
 def list_identity(site, user="alice"):
-    site.actl("web", "login", "add", "identity", "login-oidc", f"{site.idp.issuer} {user}")
+    site.orberad("web", "login", "add", "identity", "login-oidc", f"{site.idp.issuer} {user}")
 
 
 @pytest.fixture
@@ -55,16 +55,16 @@ def test_unlisted_then_listed(site):
         return "login-oidc" in {m["id"] for m in methods}
 
     assert not offered()  # nobody is listed yet
-    site.actl("web", "login", "try", "login-oidc")
+    site.orberad("web", "login", "try", "login-oidc")
     assert offered()
     reply, session = sign_in(site)
     no_session(reply, session)
     assert "not_owner" in refusals(site)
-    seen = json.loads(site.actl("login-oidc", "seen", "--json").stdout)["seen"]
+    seen = json.loads(site.orberad("login-oidc", "seen", "--json").stdout)["seen"]
     assert [row["subject"] for row in seen] == [f"{site.idp.issuer} alice"]
     words = shlex.split(seen[0]["command"])
-    assert words[0] == "actl"
-    site.actl(*words[1:])
+    assert words[0] == "orberad"
+    site.orberad(*words[1:])
     methods = site.browser().get("/login/state").json()["methods"]
     assert "login-oidc" in {m["id"] for m in methods}
     reply, session = sign_in(site)
@@ -107,7 +107,7 @@ def test_login_gives_step_up_proof(listed):
     reply, session = sign_in(listed)
     assert reply.status == 200
     # the proof of a fresh login is what lets a new device be added without being asked again
-    made = session.post("/api/pair", {"name": "phone"}, headers={"x-actl-via": "click"})
+    made = session.post("/api/pair", {"name": "phone"}, headers={"x-orberad-via": "click"})
     assert made.status == 200, made.body
 
 
@@ -119,7 +119,7 @@ def test_provider_down(listed):
 
 
 def test_check_command(listed):
-    done = listed.actl("login-oidc", "check", "--json")
+    done = listed.orberad("login-oidc", "check", "--json")
     found = json.loads(done.stdout)
     assert found["ok"] is True
     assert {c["status"] for c in found["checks"]} == {"ok"}

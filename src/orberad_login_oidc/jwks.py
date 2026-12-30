@@ -10,13 +10,13 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from agentctl_core.kernel.errors import StoreError
+from orberad.kernel.errors import StoreError
 
-from actl_login_oidc import fetch as http
-from actl_login_oidc import jwt
+from orberad_login_oidc import fetch as http
+from orberad_login_oidc import jwt
 
 if TYPE_CHECKING:
-    from agentctl_core.kernel.store import JsonStore
+    from orberad.kernel.store import JsonStore
 
 REFRESH_S = 3600.0
 KID_REFETCH_S = 60.0
@@ -25,7 +25,7 @@ FUTURE_SLACK_S = 300.0
 FETCH_TIMEOUT_S = 5.0
 MAX_JWKS_BYTES = 262144
 
-_log = logging.getLogger("actl.login-oidc")
+_log = logging.getLogger("orberad.login-oidc")
 
 
 def _waited(since: float | None, now: float) -> bool:

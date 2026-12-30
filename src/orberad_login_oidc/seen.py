@@ -7,17 +7,17 @@ import shlex
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from agentctl_core.auth import clean_name
-from agentctl_core.kernel.clock import Clock, SystemClock, iso, parse
+from orberad.auth import clean_name
+from orberad.kernel.clock import Clock, SystemClock, iso, parse
 
 if TYPE_CHECKING:
-    from agentctl_core.kernel.store import JsonStore
+    from orberad.kernel.store import JsonStore
 
 MAX_ROWS = 10
 QUIET_S = 60.0
 _KEYS = ("subject", "label", "at", "client")
 
-_log = logging.getLogger("actl.login-oidc")
+_log = logging.getLogger("orberad.login-oidc")
 
 
 def _rows(doc: Mapping) -> list[dict[str, str]]:
@@ -63,7 +63,7 @@ class Seen:
 
 
 def add_command(provider: str, row: Mapping[str, str]) -> str:
-    command = f"actl web login add identity {provider} {shlex.quote(row['subject'])}"
+    command = f"orberad web login add identity {provider} {shlex.quote(row['subject'])}"
     if row.get("label"):
         command += f" --label {shlex.quote(row['label'])}"
     return command

@@ -6,7 +6,7 @@ import threading
 import pytest
 from tests.fakeidp import FakeIdp
 
-from actl_login_oidc import discovery
+from orberad_login_oidc import discovery
 
 
 @pytest.fixture

@@ -1,6 +1,6 @@
-# actl-login-oidc
+# orberad-login-oidc
 
-Sign in to the web page of [agentctl-core](https://github.com/Vasissualiyp/agentctl-core) with your own OpenID Connect provider, such as
+Sign in to the web page of [Orberad](https://github.com/Vasissualiyp/orberad) with your own OpenID Connect provider, such as
 Authelia, Authentik or Keycloak. Only the identities you list on the host get in.
 
 <img src="docs/screenshots/sign-in.png" width="660" alt="The login page with the button Continue with Single sign-on and, below it, pairing with a code from the host">
@@ -11,28 +11,28 @@ Authelia, Authentik or Keycloak. Only the identities you list on the host get in
 - Sends the browser to your provider (authorization code with PKCE, state and nonce) and checks the
   ID token that comes back.
 - Lets in the identities you have listed, and nobody else.
-- Leaves the other ways in alone: pairing with `actl web pair` and the other sign-in methods keep
+- Leaves the other ways in alone: pairing with `orberad web pair` and the other sign-in methods keep
   working whatever happens to the provider.
-- Offers its token check to other plugins ([actl-login-cloudflare](https://github.com/Vasissualiyp/actl-login-cloudflare) uses it).
+- Offers its token check to other plugins ([orberad-login-cloudflare](https://github.com/Vasissualiyp/orberad-login-cloudflare) uses it).
 
 ## What you need
 
-- [agentctl-core](https://github.com/Vasissualiyp/agentctl-core) with plugin interface 1.13 or newer (below 2).
+- [Orberad](https://github.com/Vasissualiyp/orberad) with plugin interface 1.13 or newer (below 2).
 - An OpenID Connect provider that you control.
 - `web.public_url` set to the address you open the server at. It must be https (or localhost).
   Sign-in works at that address only.
 - A server that reaches the provider directly over https. HTTP proxies are not used.
 
 No other plugin is needed. To open the server from another device, set that up first:
-[deploying agentctl-core](https://github.com/Vasissualiyp/agentctl-core/blob/main/docs/deploy/README.md).
+[deploying Orberad](https://github.com/Vasissualiyp/orberad/blob/main/docs/deploy/README.md).
 
 ## Install
 
-1. [Install agentctl-core](https://github.com/Vasissualiyp/agentctl-core#install).
+1. [Install Orberad](https://github.com/Vasissualiyp/orberad#install).
 2. Add the plugin:
 
    ```sh
-   actl plugin add https://github.com/Vasissualiyp/actl-login-oidc
+   orberad plugin add https://github.com/Vasissualiyp/orberad-login-oidc
    ```
 
 3. At your provider, register a confidential client with the redirect URI
@@ -47,14 +47,14 @@ No other plugin is needed. To open the server from another device, set that up f
 
    [plugins.login-oidc]
    issuer = "https://idp.example.com"          # Keycloak: https://idp.example.com/realms/home
-   client_id = "agentctl"
+   client_id = "orberad"
    client_secret_file = "/home/alice/secrets/oidc-client-secret"
    scopes = ["openid", "profile", "email"]     # profile and email only give a readable label
    ```
 
    Authentik's issuer ends in `/application/o/<application>/`, with the slash.
-5. Restart the server: `actl web restart`.
-6. Check it: `actl login-oidc check` shows each step as ok, warn or fail, with its fix. When all is
+5. Restart the server: `orberad web restart`.
+6. Check it: `orberad login-oidc check` shows each step as ok, warn or fail, with its fix. When all is
    set up, and after you listed yourself, it prints:
 
    ```
@@ -69,36 +69,36 @@ No other plugin is needed. To open the server from another device, set that up f
 
 ### From a checkout
 
-Name the folder in the config file in place of `actl plugin add`, then restart the server:
+Name the folder in the config file in place of `orberad plugin add`, then restart the server:
 
 ```toml
 [plugins]
-paths = ["~/src/actl-login-oidc"]
+paths = ["~/src/orberad-login-oidc"]
 ```
 
 ### Update, switch off, remove
 
 ```sh
-actl plugin update login-oidc      # for a plugin added from git
-actl plugin disable login-oidc     # `actl plugin enable login-oidc` turns it on again
-actl plugin remove login-oidc      # keeps your settings; --purge deletes its stored data too
-actl web restart                    # after any of these
+orberad plugin update login-oidc      # for a plugin added from git
+orberad plugin disable login-oidc     # `orberad plugin enable login-oidc` turns it on again
+orberad plugin remove login-oidc      # keeps your settings; --purge deletes its stored data too
+orberad web restart                    # after any of these
 ```
 
 A checkout named in `[plugins] paths` is updated with `git pull` and removed by taking it out of the
-file. More: [plugins in agentctl-core](https://github.com/Vasissualiyp/agentctl-core/blob/main/docs/plugins.md).
+file. More: [plugins in Orberad](https://github.com/Vasissualiyp/orberad/blob/main/docs/plugins.md).
 
 ## Use it: the first sign-in
 
 The login page offers a method only when it has a listed identity, so at first there is no button.
 
-1. `actl web login try login-oidc` shows the button for 10 minutes. It lets nobody in.
+1. `orberad web login try login-oidc` shows the button for 10 minutes. It lets nobody in.
 2. Open the login page and press the button. You are refused: you are not listed yet.
-3. `actl login-oidc seen` shows who signed in at the provider, with the command that lists each.
+3. `orberad login-oidc seen` shows who signed in at the provider, with the command that lists each.
    Run it **for your own identity only**:
 
    ```
-   actl web login add identity login-oidc 'https://idp.example.com alice' --label alice@example.com
+   orberad web login add identity login-oidc 'https://idp.example.com alice' --label alice@example.com
    ```
 
 4. Sign in again. The page **Devices and sign-in** shows the new session and the listed identity:
@@ -106,10 +106,10 @@ The login page offers a method only when it has a listed identity, so at first t
    <img src="docs/screenshots/devices.png" width="660" alt="The Devices and sign-in page: this device is signed in as alice@example.com by Single sign-on">
 
 If you know your subject at the provider already, list it at once and skip steps 1 to 3:
-`actl web login add identity login-oidc '<issuer> <subject>'`.
+`orberad web login add identity login-oidc '<issuer> <subject>'`.
 
 **A server reachable from the internet needs a sign-in method before it starts**, and showing the
-button is none. With no other method yet, run `actl web login add password --totp` first (you can
+button is none. With no other method yet, run `orberad web login add password --totp` first (you can
 remove it later), or list your subject directly.
 
 An identity is the pair of issuer and subject. If you change `issuer`, the listed identities no
@@ -152,9 +152,9 @@ An unknown key or a bad value turns the method off; the server still starts.
   secret file, or a `web.public_url` that is missing or plain http, too), your listed identities
   count for nothing: a server reachable from the internet with no other sign-in method does not
   start, and your last other method cannot be removed. A provider that does not answer changes
-  neither. Run `actl login-oidc check` before every restart after a change. If the server does not
-  start, correct the settings or run `actl web login add password --totp`, which needs no running
-  server; while it runs, `actl web pair` is the way back.
+  neither. Run `orberad login-oidc check` before every restart after a change. If the server does not
+  start, correct the settings or run `orberad web login add password --totp`, which needs no running
+  server; while it runs, `orberad web pair` is the way back.
 - At most 10 sign-ins may be under way from one address (an IPv6 /64 counts as one); a further one
   drops the oldest of that address.
 - A sign-in counts as proof that it is you for ten minutes, so it allows pairing another device.
@@ -178,12 +178,12 @@ The plugin offers the service `login-oidc.jwt` 1.0, which checks signed tokens a
 ## Development
 
 ```
-git clone <this repository> actl-login-oidc && cd actl-login-oidc
-python -m pip install -e "/path/to/agentctl-core[dev]"   # the base with its test tools
+git clone <this repository> orberad-login-oidc && cd orberad-login-oidc
+python -m pip install -e "/path/to/orberad[dev]"   # the base with its test tools
 python -m playwright install chromium         # once, for the browser tests
 python -m pytest                              # unit, contract, server and browser tests
 ruff format --check . && ruff check .
-actl plugin check .
+orberad plugin check .
 ```
 
 Neither `PYTHONPATH` nor installing the plugin is needed: pytest puts `src/` on the path, and the

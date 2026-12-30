@@ -12,22 +12,22 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urlencode
 
-from agentctl_core.auth import clean_name
-from agentctl_core.auth.challenges import ChallengeStore
-from agentctl_core.auth.types import Availability, Identity, LoginContext, Subject
-from agentctl_core.kernel.clock import Clock, SystemClock
-from agentctl_core.kernel.errors import Denied
+from orberad.auth import clean_name
+from orberad.auth.challenges import ChallengeStore
+from orberad.auth.types import Availability, Identity, LoginContext, Subject
+from orberad.kernel.clock import Clock, SystemClock
+from orberad.kernel.errors import Denied
 
-from actl_login_oidc import config, discovery
-from actl_login_oidc import fetch as http
-from actl_login_oidc.config import OidcConfig, Settings
-from actl_login_oidc.service import JwtService
+from orberad_login_oidc import config, discovery
+from orberad_login_oidc import fetch as http
+from orberad_login_oidc.config import OidcConfig, Settings
+from orberad_login_oidc.service import JwtService
 
 if TYPE_CHECKING:
-    from agentctl_core.kernel.store import JsonStore
+    from orberad.kernel.store import JsonStore
 
-    from actl_login_oidc.jwks import KeySet
-    from actl_login_oidc.seen import Seen
+    from orberad_login_oidc.jwks import KeySet
+    from orberad_login_oidc.seen import Seen
 
 CALLBACK = "/login/login-oidc/callback"
 STATE_TTL_S = 600.0
@@ -123,7 +123,7 @@ class OidcProvider:
         if settings.state == "off":
             return Availability(False, "Not set up on this server.")
         if settings.state != "ok" or settings.config is None:
-            reason = "The settings are not valid; run actl login-oidc check on the host."
+            reason = "The settings are not valid; run orberad login-oidc check on the host."
             return Availability(False, reason)
         if not ctx.secure:
             return Availability(False, "Needs HTTPS or localhost.")
@@ -156,7 +156,7 @@ class OidcProvider:
             raise Denied("discovery") from None
 
     def _key_set(self, url: str, ca_file: str) -> KeySet:
-        from actl_login_oidc import jwks
+        from orberad_login_oidc import jwks
 
         with self._made:
             if self._keys is None or self._keys[0] != (url, ca_file):
@@ -303,7 +303,7 @@ class OidcProvider:
             claims = offered.verify(token, keys, rules, now=self._clock.now())
         except offered.JwtError as error:
             raise Denied(f"jwt_{error.code}") from None  # type: ignore[attr-defined]
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         return claims, jwt.header(token, rules.max_size)["alg"]
 
@@ -337,7 +337,7 @@ class OidcProvider:
         return sub
 
     def _check_age(self, auth_time: object, max_age_s: int) -> None:
-        from actl_login_oidc import jwt
+        from orberad_login_oidc import jwt
 
         now = self._clock.now()
         if (

@@ -23,4 +23,4 @@ files = ["client_secret_file and ca_file when you set them (read only)"]
 programs = []
 
 [entry]
-python = "actl_login_oidc:contributor"
+python = "orberad_login_oidc:contributor"

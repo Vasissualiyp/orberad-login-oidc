@@ -115,7 +115,7 @@ def claims(**over: Any) -> dict:
     now = int(time.time())
     base = {
         "iss": "https://idp.example.com",
-        "aud": "agentctl-test",
+        "aud": "orberad-test",
         "sub": "alice",
         "iat": now,
         "exp": now + 300,

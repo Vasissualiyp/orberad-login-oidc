@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))  # for tests.support
 
-pytest_plugins = ["agentctl_core.testing.isolation"]
+pytest_plugins = ["orberad.testing.isolation"]
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -27,6 +27,6 @@ def plugin_env() -> dict[str, str]:
     """For every subprocess: it loads the plugin and cannot reach the network either."""
     paths = [str(ROOT), str(ROOT / "src"), os.environ.get("PYTHONPATH", "")]
     return {
-        "ACTL_CONTRIB": "actl_login_oidc:contributor,tests.support.netguard:CONTRIBUTOR",
+        "ORBERAD_CONTRIB": "orberad_login_oidc:contributor,tests.support.netguard:CONTRIBUTOR",
         "PYTHONPATH": os.pathsep.join(p for p in paths if p),
     }

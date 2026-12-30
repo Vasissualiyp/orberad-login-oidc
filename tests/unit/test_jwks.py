@@ -4,13 +4,13 @@ import json
 import threading
 
 import pytest
-from agentctl_core.kernel.store import JsonStore
 from cryptography.hazmat.primitives.asymmetric import rsa
+from orberad.kernel.store import JsonStore
 from tests.support.keys import Ca, jwk, rsa_key
 from tests.support.keys import jwks as document
 from tests.support.tlsserver import TlsServer
 
-from actl_login_oidc import jwks, jwt
+from orberad_login_oidc import jwks, jwt
 
 URL = "https://idp.example.com/jwks"
 START = 1_900_000_000.0
